@@ -1,9 +1,482 @@
-<html>
-<body>DEUS MODUS Book One - Conception by LUXCUTUS UMBRA
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DEUS MODUS Review</title>
+
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --accent:#2563eb;
+  --border:#d1d5db;
+  --gold:#fbbf24;
+}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f172a;
+    --card:#1e293b;
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --border:#334155;
+  }
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+}
+
+.container{
+  max-width:1000px;
+  margin:auto;
+  padding:2rem;
+}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:1.5rem;
+}
+
+h1{
+  margin-top:0;
+  font-size:2.5rem;
+}
+
+.subtitle{
+  color:var(--muted);
+  margin-bottom:2rem;
+}
+
+.tabs{
+  display:flex;
+  gap:.5rem;
+  flex-wrap:wrap;
+  margin-bottom:1rem;
+}
+
+.tab{
+  border:none;
+  border-radius:8px;
+  padding:.8rem 1rem;
+  cursor:pointer;
+  font-weight:600;
+  background:#e5e7eb;
+}
+
+.tab.active{
+  background:var(--accent);
+  color:white;
+}
+
+.content{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:1rem;
+  min-height:180px;
+}
+
+.rating-section{
+  margin-top:2rem;
+}
+
+.stars{
+  display:flex;
+  gap:4px;
+  margin-bottom:1rem;
+}
+
+.star{
+  width:48px;
+  height:48px;
+  position:relative;
+  cursor:pointer;
+}
+
+.star:before{
+  content:"★";
+  position:absolute;
+  inset:0;
+  color:#d1d5db;
+  font-size:48px;
+}
+
+.star:after{
+  content:"★";
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  width:var(--fill,0%);
+  color:var(--gold);
+  font-size:48px;
+}
+
+.star:focus{
+  outline:3px solid var(--accent);
+  outline-offset:4px;
+  border-radius:4px;
+}
+
+.score{
+  font-size:1.25rem;
+  font-weight:bold;
+}
+
+.review-label{
+  color:var(--muted);
+}
+
+textarea{
+  width:100%;
+  min-height:120px;
+  margin-top:1rem;
+  padding:1rem;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--card);
+  color:var(--text);
+}
+
+.footer{
+  margin-top:2rem;
+  font-size:.9rem;
+  color:var(--muted);
+}
+
+.sr-only{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  border:0;
+}
+</style>
+</head>
+
+<body>
+DEUS MODUS Book One - Conception by LUXCUTUS UMBRA
 <p><img src="../magnet/images/image1.jpg" height="800px" width="528px"></p>
 <a href="bk1.epub">[Download the Epub] </a>
 <a href="../magnet/index.html">[HTML Version] </a>
 <a href="../magnet/webreader.html">[View Interactive Version] </a>
 <a href="https://elevenreader.io/audiobooks/conception-audiobook/wbPYkNbKcIg71RwWAUWS">[Audiobook Version] </a>
+
+<div class="container">
+
+<div class="card">
+
+<h1>DEUS MODUS</h1>
+<p class="subtitle">
+Interactive Critical Review
+</p>
+
+<div class="tabs">
+  <button class="tab active" data-tab="overview">Overview</button>
+  <button class="tab" data-tab="strengths">Strengths</button>
+  <button class="tab" data-tab="weaknesses">Weaknesses</button>
+  <button class="tab" data-tab="verdict">Verdict</button>
+</div>
+
+<div id="content" class="content"></div>
+
+<div class="rating-section">
+
+<h2>Reader Rating</h2>
+
+<div
+id="starWidget"
+class="stars"
+role="radiogroup"
+aria-label="Rate DEUS MODUS">
+
+<div class="star"
+role="radio"
+tabindex="0"
+aria-checked="false"
+data-star="1"></div>
+
+<div class="star"
+role="radio"
+tabindex="-1"
+aria-checked="false"
+data-star="2"></div>
+
+<div class="star"
+role="radio"
+tabindex="-1"
+aria-checked="false"
+data-star="3"></div>
+
+<div class="star"
+role="radio"
+tabindex="-1"
+aria-checked="false"
+data-star="4"></div>
+
+<div class="star"
+role="radio"
+tabindex="-1"
+aria-checked="false"
+data-star="5"></div>
+
+</div>
+
+<div class="score">
+Your Rating:
+<span id="score">0.0</span>/5
+</div>
+
+<div id="label" class="review-label">
+Click or use keyboard to rate.
+</div>
+
+<div id="announce" aria-live="polite" class="sr-only"></div>
+
+<textarea placeholder="Leave your thoughts about DEUS MODUS..."></textarea>
+
+</div>
+
+<div class="footer">
+Built as an interactive review experience for the DEUS MODUS series.
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const sections = {
+
+overview:
+`DEUS MODUS is an ambitious science-fiction series that explores artificial intelligence, institutional failure, and human accountability. Rather than presenting AI as an inherently evil force, the story examines whether humanity can responsibly govern increasingly powerful technologies.`,
+
+strengths:
+`The series excels in world-building, philosophical depth, and moral ambiguity. Corporate interests, military objectives, and societal fears collide to create a believable vision of a technologically transformed future.`,
+
+weaknesses:
+`Some readers may find the books overly exposition-heavy. Certain characters occasionally function more as representatives of ideas than fully developed personalities, particularly during lengthy philosophical discussions.`,
+
+verdict:
+`DEUS MODUS succeeds as thought-provoking speculative fiction. Its greatest strength is reframing AI risk as a problem of human governance and responsibility rather than simple machine rebellion. Overall Rating: 8.5/10.`
+
+};
+
+const content = document.getElementById('content');
+
+function show(tab){
+  content.textContent = sections[tab];
+
+  document.querySelectorAll('.tab').forEach(btn=>{
+    btn.classList.remove('active');
+  });
+
+  document.querySelector(`[data-tab="${tab}"]`)
+    .classList.add('active');
+}
+
+show('overview');
+
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    show(btn.dataset.tab);
+  });
+});
+
+const stars = [...document.querySelectorAll('.star')];
+const score = document.getElementById('score');
+const label = document.getElementById('label');
+const announce = document.getElementById('announce');
+
+let currentRating = 0;
+
+const labels={
+0.5:"Poor",
+1:"Poor",
+1.5:"Fair",
+2:"Fair",
+2.5:"Average",
+3:"Good",
+3.5:"Very Good",
+4:"Very Good",
+4.5:"Excellent",
+5:"Outstanding"
+};
+
+function render(value){
+
+  stars.forEach((star,index)=>{
+
+    const number=index+1;
+    let fill=0;
+
+    if(value>=number){
+      fill=100;
+    }else if(value>=number-.5){
+      fill=50;
+    }
+
+    star.style.setProperty("--fill",fill+"%");
+  });
+
+  score.textContent=value.toFixed(1);
+}
+
+function updateAria(value){
+
+  stars.forEach((star,index)=>{
+
+    const starIndex=index+1;
+
+    star.setAttribute(
+      "aria-checked",
+      (value>=starIndex-.5 &&
+       value<starIndex+.5)
+       ? "true"
+       : "false"
+    );
+
+  });
+}
+
+function setRating(value){
+
+  currentRating=value;
+
+  render(value);
+
+  updateAria(value);
+
+  label.textContent=
+    labels[value] || value+"/5";
+
+  announce.textContent=
+    "Rating " + value + " out of 5";
+}
+
+function moveFocus(index){
+
+  stars.forEach(star=>{
+    star.tabIndex=-1;
+  });
+
+  stars[index].tabIndex=0;
+  stars[index].focus();
+}
+
+stars.forEach((star,index)=>{
+
+  star.addEventListener('mousemove',(e)=>{
+
+    const rect=star.getBoundingClientRect();
+
+    const half=
+      (e.clientX-rect.left)
+      < rect.width/2 ? .5 : 1;
+
+    render(index+half);
+  });
+
+  star.addEventListener('click',(e)=>{
+
+    const rect=star.getBoundingClientRect();
+
+    const half=
+      (e.clientX-rect.left)
+      < rect.width/2 ? .5 : 1;
+
+    setRating(index+half);
+  });
+
+  star.addEventListener('keydown',(e)=>{
+
+    switch(e.key){
+
+      case 'ArrowRight':
+      case 'ArrowUp':
+        e.preventDefault();
+        moveFocus(
+          Math.min(index+1,stars.length-1)
+        );
+        break;
+
+      case 'ArrowLeft':
+      case 'ArrowDown':
+        e.preventDefault();
+        moveFocus(
+          Math.max(index-1,0)
+        );
+        break;
+
+      case 'Home':
+        e.preventDefault();
+        moveFocus(0);
+        break;
+
+      case 'End':
+        e.preventDefault();
+        moveFocus(stars.length-1);
+        break;
+
+      case ' ':
+      case 'Enter':
+        e.preventDefault();
+
+        const value=
+          currentRating===index+1
+          ? index+.5
+          : index+1;
+
+        setRating(value);
+        break;
+    }
+  });
+
+});
+
+document.addEventListener('keydown',(e)=>{
+
+  const focused =
+    document.activeElement.closest('#starWidget');
+
+  if(!focused) return;
+
+  const num=Number(e.key);
+
+  if(num>=1 && num<=5){
+
+    setRating(num);
+    moveFocus(num-1);
+
+  }
+
+});
+
+document.getElementById('starWidget')
+.addEventListener('mouseleave',()=>{
+  render(currentRating);
+});
+
+render(0);
+
+</script>
+
 </body>
 </html>
