@@ -195,6 +195,32 @@ var loreById = {}; lore.forEach(function(l){ loreById[l.id]=l; });
 var matchers = lore.map(function(l){ return {id:l.id, rx:new RegExp(l.pattern, l.flags+"g")}; });
 var state = {ch:1, lore:"isaac", font:19, cat:"All", loreQ:""};
 var totalWords = DATA.totalWords;
+var PLACE_KEY="deus-modus-book-one-place";
+function loadPlace(){
+  try{
+    var raw=window.localStorage.getItem(PLACE_KEY);
+    if(!raw) return null;
+    var p=JSON.parse(raw);
+    if(p && typeof p.ch==="number" && p.ch>=0 && p.ch<chapters.length) return p;
+  }catch(e){}
+  return null;
+}
+function savePlace(para){
+  try{ window.localStorage.setItem(PLACE_KEY, JSON.stringify({ch:state.ch, para:para||0})); }catch(e){}
+}
+function currentPara(){
+  var paras=document.querySelectorAll("#reader p[id^='p-']"), cur=0;
+  for(var i=0;i<paras.length;i++){
+    if(paras[i].getBoundingClientRect().top<=140) cur=i; else break;
+  }
+  return cur;
+}
+var __saveT=null;
+function savePlaceSoon(){
+  clearTimeout(__saveT);
+  __saveT=setTimeout(function(){ savePlace(currentPara()); },250);
+}
+
 var offsets=[]; (function(){var a=0; chapters.forEach(function(c){offsets.push(a); a+=c.words;});})();
 
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -243,6 +269,7 @@ function renderChapter(idx, paraIdx){
     if(el){ setTimeout(function(){ el.scrollIntoView({block:"center"});
       el.classList.add("flash"); setTimeout(function(){el.classList.remove("flash");},2600); },30); }
   }
+  savePlace(paraIdx!=null?paraIdx:0);
   updateProgress();
 }
 
@@ -343,7 +370,11 @@ function updateProgress(){
   document.getElementById("progress").style.width=(overall*100).toFixed(2)+"%";
   document.getElementById("pct").textContent=Math.round(overall*100)+"%";
 }
-window.addEventListener("scroll",updateProgress,{passive:true});
+window.addEventListener("scroll",function(){ updateProgress(); savePlaceSoon(); },{passive:true});
+window.addEventListener("pagehide",function(){ savePlace(currentPara()); });
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden") savePlace(currentPara());
+});
 window.addEventListener("resize",updateProgress);
 
 function openLore(){ document.getElementById("lore").classList.add("open");
@@ -401,7 +432,18 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape") closePanel
 
 renderToc();
 renderLoreList();
-renderChapter(1);
+var savedPlace=loadPlace();
+if(savedPlace){
+  renderChapter(savedPlace.ch);
+  if(savedPlace.para){
+    var pel=document.getElementById("p-"+savedPlace.para);
+    if(pel) setTimeout(function(){
+      window.scrollTo(0, pel.getBoundingClientRect().top+window.scrollY-90);
+    },30);
+  }
+} else {
+  renderChapter(1);
+}
 selectLore("isaac",false);
 </script>
 </body>
