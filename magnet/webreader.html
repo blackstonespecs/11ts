@@ -193,7 +193,7 @@ var DATA = {"chapters": [{"id": "front-matter", "title": "Front Matter", "kicker
 var chapters = DATA.chapters, lore = DATA.lore;
 var loreById = {}; lore.forEach(function(l){ loreById[l.id]=l; });
 var matchers = lore.map(function(l){ return {id:l.id, rx:new RegExp(l.pattern, l.flags+"g")}; });
-var state = {ch:1, lore:"isaac", font:19, cat:"All", loreQ:""};
+var state = {ch:"author-s-note", lore:"singularity", font:19, cat:"All", loreQ:""};
 var totalWords = DATA.totalWords;
 var PLACE_KEY="deus-modus-book-one-place";
 function loadPlace(){
