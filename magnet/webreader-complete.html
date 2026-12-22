@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>DEUS MODUS — Complete Series Webreader</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050807;color:#d8e6dc;font-family:ui-monospace,Menlo,Consolas,monospace}
+.box{border:1px solid #2a3f30;border-radius:10px;padding:2rem;max-width:22rem;width:90%;background:#0a0f0c;text-align:center}
+h1{font-size:1rem;letter-spacing:.18em;color:#2eff8b;margin:0 0 .4rem}
+p{color:#93aa99;font-size:.85rem;line-height:1.5}
+input{width:100%;box-sizing:border-box;background:#060a08;color:#d8e6dc;border:1px solid #2a3f30;border-radius:6px;padding:.7rem;font-family:inherit;font-size:1rem;margin:.6rem 0}
+button{width:100%;background:#0d130f;color:#2eff8b;border:1px solid #17b864;border-radius:6px;padding:.7rem;font-family:inherit;font-size:.95rem;cursor:pointer}
+#err{color:#ff7b7b;min-height:1.2em;font-size:.82rem}</style></head>
+<body><form class="box" id="gate">
+<h1>DEUS MODUS</h1><p>Complete series webreader.<br>Enter the password to open it.</p>
+<input type="password" id="pw" autocomplete="current-password" autofocus aria-label="Password">
+<button type="submit" id="go">Open</button><div id="err" role="alert"></div></form>
+<script>
+// Handler registers BEFORE the multi-MB DATA payload below parses, so Enter
+// pressed early is captured (queued) instead of natively submitting/reloading.
+var SALT=null, IV=null, ITER=0, DATA=null, pendingUnlock=false;
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(){
+  if(!DATA){pendingUnlock=true;document.getElementById("err").textContent="Loading…";return;}
+  const err=document.getElementById("err"), go=document.getElementById("go");
+  err.textContent=""; go.disabled=true; go.textContent="Decrypting…";
+  try{
+    if(!window.crypto||!crypto.subtle) throw new Error("WebCrypto unavailable — open this file in Chrome over https or as a local file.");
+    const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(document.getElementById("pw").value),"PBKDF2",false,["deriveKey"]);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:unb64(SALT),iterations:ITER,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(IV)},key,unb64(DATA));
+    const url=URL.createObjectURL(new Blob([pt],{type:"text/html;charset=utf-8"}));
+    go.textContent="Opening…";
+    const a=document.createElement("a"); a.href=url; a.textContent="Tap here if it does not open";
+    a.style.cssText="display:block;margin-top:.8rem;color:#2eff8b"; document.getElementById("gate").appendChild(a);
+    location.replace(url);
+  }catch(e){
+    err.textContent=(e&&e.name==="OperationError")?"Wrong password.":"Could not decrypt on this device: "+(e&&e.message||e);
+    go.disabled=false; go.textContent="Open";
+  }
+}
+document.getElementById("gate").addEventListener("submit",e=>{e.preventDefault();unlock();});
+document.getElementById("pw").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();unlock();}
+});
+</script>
+<script>
+SALT="DqLmTziILSIViRe70QC5XQ=="; IV="2H54yCEOpbCRvIXl"; ITER=310000;
+(async()=>{
+  try{
+    const names=Array.from({length:16},(_,i)=>"webreader-complete-data-"+(i+1)+".txt");
+    const chunks=await Promise.all(names.map(async n=>{
+      const r=await fetch(n); if(!r.ok) throw new Error(n+" HTTP "+r.status);
+      return (await r.text()).trim();
+    }));
+    DATA=chunks.join("");
+    if(pendingUnlock){pendingUnlock=false;unlock();}
+  }catch(e){
+    document.getElementById("err").textContent="Could not load reader data: "+(e&&e.message||e);
+  }
+})();
+</script></body></html>
