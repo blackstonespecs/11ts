@@ -249,6 +249,9 @@ Click or use keyboard to rate.
 
 <div id="aggregate" class="review-label"></div>
 
+<button id="submitRating" type="button" disabled>Submit Rating</button>
+<div id="submitStatus" class="review-label"></div>
+
 <div id="announce" aria-live="polite" class="sr-only"></div>
 
 <textarea placeholder="Leave your thoughts about DEUS MODUS..."></textarea>
@@ -373,7 +376,12 @@ function setRating(value){
   announce.textContent=
     "Rating " + value + " out of 5";
 
-  if(!restoringRating && typeof submitRating==='function') submitRating(value);
+  const btn=document.getElementById('submitRating');
+  if(btn && !restoringRating){
+    const prev=parseFloat(localStorage.getItem('deus-modus-rating')||'0');
+    btn.disabled = (value===prev);
+    btn.textContent = prev ? 'Update Rating' : 'Submit Rating';
+  }
 }
 
 function moveFocus(index){
@@ -511,6 +519,16 @@ async function submitRating(value){
     while(delta<0){ await counterCall('magnet-sum','down'); delta++; }
     localStorage.setItem('deus-modus-rating',String(value));
     refreshAggregate();
+const submitBtn=document.getElementById('submitRating');
+const submitStatus=document.getElementById('submitStatus');
+if(savedRating>0) submitBtn.textContent='Update Rating';
+submitBtn.addEventListener('click',async()=>{
+  if(!currentRating) return;
+  submitBtn.disabled=true;
+  submitStatus.textContent='Submitting...';
+  await submitRating(currentRating);
+  submitStatus.textContent='Rating recorded. Thank you.';
+});
   }catch(e){ /* rating still shows locally */ }
 }
 const savedRating=parseFloat(localStorage.getItem('deus-modus-rating')||'0');
