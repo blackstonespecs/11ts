@@ -378,7 +378,7 @@ function setRating(value){
 
   const btn=document.getElementById('submitRating');
   if(btn && !restoringRating){
-    const prev=parseFloat(localStorage.getItem('deus-modus-rating-v2')||'0');
+    const prev=parseFloat(localStorage.getItem('deus-modus-rating-v3')||'0');
     btn.disabled = (value===prev);
     btn.textContent = prev ? 'Update Rating' : 'Submit Rating';
   }
@@ -478,7 +478,7 @@ document.getElementById('starWidget')
 
 render(0);
 
-// ---- CounterAPI reader-rating storage ----
+// ---- CounterAPI reader-rating storage (one counter per star value) ----
 const COUNTER_BASE='https://api.counterapi.dev/v2/magnet-review';
 const aggregate=document.getElementById('aggregate');
 async function counterCall(name,action){
@@ -490,27 +490,26 @@ async function counterCall(name,action){
 }
 async function refreshAggregate(){
   try{
-    const voters=await counterCall('magnet');
-    const sumHalf=await counterCall('magnet-sum');
+    let voters=0,sum=0;
+    for(let s=1;s<=5;s++){ const n=await counterCall('magnet-'+s); voters+=n; sum+=n*s; }
     aggregate.textContent=voters>0
-      ? 'Reader average: '+(sumHalf/2/voters).toFixed(1)+'/5 from '+voters+(voters===1?' reader':' readers')
+      ? 'Reader average: '+(sum/voters).toFixed(1)+'/5 from '+voters+(voters===1?' reader':' readers')
       : 'No reader ratings yet. Be the first.';
   }catch(e){ aggregate.textContent=''; }
 }
 async function submitRating(value){
-  const prev=parseFloat(localStorage.getItem('deus-modus-rating-v2')||'0');
+  const prev=parseInt(localStorage.getItem('deus-modus-rating-v3')||'0',10);
   if(prev===value) return;
   try{
-    if(!prev) await counterCall('magnet','up');
-    let delta=Math.round((value-prev)*2);
-    while(delta>0){ await counterCall('magnet-sum','up'); delta--; if(delta>0) await new Promise(r=>setTimeout(r,4000)); }
-    while(delta<0){ await counterCall('magnet-sum','down'); delta++; if(delta<0) await new Promise(r=>setTimeout(r,4000)); }
-    localStorage.setItem('deus-modus-rating-v2',String(value)); document.cookie='deus-modus-rating='+value+'; max-age=31536000; path=/; SameSite=Lax';
+    await counterCall('magnet-'+value,'up');
+    if(prev>=1&&prev<=5) await counterCall('magnet-'+prev,'down');
+    localStorage.setItem('deus-modus-rating-v3',String(value));
+    document.cookie='deus-modus-rating='+value+'; max-age=31536000; path=/; SameSite=Lax';
     refreshAggregate();
   }catch(e){ /* rating still shows locally */ }
 }
-let savedRating=parseFloat(localStorage.getItem('deus-modus-rating-v2')||'0');
-if(!savedRating){ const m=document.cookie.match(/deus-modus-rating=([0-9.]+)/); if(m) savedRating=parseFloat(m[1]); }
+let savedRating=parseInt(localStorage.getItem('deus-modus-rating-v3')||'0',10);
+if(!savedRating){ const m=document.cookie.match(/deus-modus-rating=([0-9]+)/); if(m) savedRating=parseInt(m[1],10); }
 if(savedRating>0){ restoringRating=true; setRating(savedRating); restoringRating=false; }
 refreshAggregate();
 const submitBtn=document.getElementById('submitRating');
