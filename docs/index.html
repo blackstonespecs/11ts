@@ -516,11 +516,12 @@ async function submitRating(value){
     let delta=Math.round((value-prev)*2);
     while(delta>0){ await counterCall('magnet-sum','up'); delta--; if(delta>0) await new Promise(r=>setTimeout(r,2000)); }
     while(delta<0){ await counterCall('magnet-sum','down'); delta++; if(delta<0) await new Promise(r=>setTimeout(r,2000)); }
-    localStorage.setItem('deus-modus-rating-v2',String(value));
+    localStorage.setItem('deus-modus-rating-v2',String(value)); document.cookie='deus-modus-rating='+value+'; max-age=31536000; path=/; SameSite=Lax';
     refreshAggregate();
   }catch(e){ /* rating still shows locally */ }
 }
-const savedRating=parseFloat(localStorage.getItem('deus-modus-rating-v2')||'0');
+let savedRating=parseFloat(localStorage.getItem('deus-modus-rating-v2')||'0');
+if(!savedRating){ const m=document.cookie.match(/deus-modus-rating=([0-9.]+)/); if(m) savedRating=parseFloat(m[1]); }
 if(savedRating>0){ restoringRating=true; setRating(savedRating); restoringRating=false; }
 refreshAggregate();
 const submitBtn=document.getElementById('submitRating');
