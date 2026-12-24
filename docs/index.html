@@ -491,11 +491,10 @@ render(0);
 
 // ---- CounterAPI reader-rating storage ----
 const COUNTER_BASE='https://api.counterapi.dev/v2/magnet-review';
-const COUNTER_KEY='ut_82aYOm6uPcAfLTZ2e8cIhfGgAAtahV6SNhZIIF96';
 const aggregate=document.getElementById('aggregate');
 async function counterCall(name,action){
   const url=COUNTER_BASE+'/'+name+(action?'/'+action:'');
-  const res=await fetch(url,{headers:{Authorization:'Bearer '+COUNTER_KEY}});
+  const res=await fetch(url);
   const json=await res.json();
   if(!json.data) throw new Error('counter '+name+' unavailable');
   return json.data.up_count-json.data.down_count;
