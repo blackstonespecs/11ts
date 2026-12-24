@@ -514,8 +514,8 @@ async function submitRating(value){
   try{
     if(!prev) await counterCall('magnet','up');
     let delta=Math.round((value-prev)*2);
-    while(delta>0){ await counterCall('magnet-sum','up'); delta--; }
-    while(delta<0){ await counterCall('magnet-sum','down'); delta++; }
+    while(delta>0){ await counterCall('magnet-sum','up'); delta--; if(delta>0) await new Promise(r=>setTimeout(r,2000)); }
+    while(delta<0){ await counterCall('magnet-sum','down'); delta++; if(delta<0) await new Promise(r=>setTimeout(r,2000)); }
     localStorage.setItem('deus-modus-rating-v2',String(value));
     refreshAggregate();
   }catch(e){ /* rating still shows locally */ }
