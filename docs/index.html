@@ -378,7 +378,7 @@ function setRating(value){
 
   const btn=document.getElementById('submitRating');
   if(btn && !restoringRating){
-    const prev=parseFloat(localStorage.getItem('deus-modus-rating')||'0');
+    const prev=parseFloat(localStorage.getItem('deus-modus-rating-v2')||'0');
     btn.disabled = (value===prev);
     btn.textContent = prev ? 'Update Rating' : 'Submit Rating';
   }
@@ -509,14 +509,14 @@ async function refreshAggregate(){
   }catch(e){ aggregate.textContent=''; }
 }
 async function submitRating(value){
-  const prev=parseFloat(localStorage.getItem('deus-modus-rating')||'0');
+  const prev=parseFloat(localStorage.getItem('deus-modus-rating-v2')||'0');
   if(prev===value) return;
   try{
     if(!prev) await counterCall('magnet','up');
     let delta=Math.round((value-prev)*2);
     while(delta>0){ await counterCall('magnet-sum','up'); delta--; }
     while(delta<0){ await counterCall('magnet-sum','down'); delta++; }
-    localStorage.setItem('deus-modus-rating',String(value));
+    localStorage.setItem('deus-modus-rating-v2',String(value));
     refreshAggregate();
 const submitBtn=document.getElementById('submitRating');
 const submitStatus=document.getElementById('submitStatus');
@@ -530,7 +530,7 @@ submitBtn.addEventListener('click',async()=>{
 });
   }catch(e){ /* rating still shows locally */ }
 }
-const savedRating=parseFloat(localStorage.getItem('deus-modus-rating')||'0');
+const savedRating=parseFloat(localStorage.getItem('deus-modus-rating-v2')||'0');
 if(savedRating>0){ restoringRating=true; setRating(savedRating); restoringRating=false; }
 refreshAggregate();
 
