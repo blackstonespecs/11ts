@@ -247,6 +247,8 @@ Your Rating:
 Click or use keyboard to rate.
 </div>
 
+<div id="aggregate" class="review-label"></div>
+
 <div id="announce" aria-live="polite" class="sr-only"></div>
 
 <textarea placeholder="Leave your thoughts about DEUS MODUS..."></textarea>
@@ -306,6 +308,7 @@ const label = document.getElementById('label');
 const announce = document.getElementById('announce');
 
 let currentRating = 0;
+let restoringRating = false;
 
 const labels={
 0.5:"Poor",
@@ -369,6 +372,8 @@ function setRating(value){
 
   announce.textContent=
     "Rating " + value + " out of 5";
+
+  if(!restoringRating && typeof submitRating==='function') submitRating(value);
 }
 
 function moveFocus(index){
@@ -475,6 +480,42 @@ document.getElementById('starWidget')
 });
 
 render(0);
+
+// ---- CounterAPI reader-rating storage ----
+const COUNTER_BASE='https://api.counterapi.dev/v2/magnet-review';
+const COUNTER_KEY='ut_82aYOm6uPcAfLTZ2e8cIhfGgAAtahV6SNhZIIF96';
+const aggregate=document.getElementById('aggregate');
+async function counterCall(name,action){
+  const url=COUNTER_BASE+'/'+name+(action?'/'+action:'');
+  const res=await fetch(url,{headers:{Authorization:'Bearer '+COUNTER_KEY}});
+  const json=await res.json();
+  if(!json.data) throw new Error('counter '+name+' unavailable');
+  return json.data.up_count-json.data.down_count;
+}
+async function refreshAggregate(){
+  try{
+    const voters=await counterCall('magnet');
+    const sumHalf=await counterCall('magnet-sum');
+    aggregate.textContent=voters>0
+      ? 'Reader average: '+(sumHalf/2/voters).toFixed(1)+'/5 from '+voters+(voters===1?' reader':' readers')
+      : 'No reader ratings yet. Be the first.';
+  }catch(e){ aggregate.textContent=''; }
+}
+async function submitRating(value){
+  const prev=parseFloat(localStorage.getItem('deus-modus-rating')||'0');
+  if(prev===value) return;
+  try{
+    if(!prev) await counterCall('magnet','up');
+    let delta=Math.round((value-prev)*2);
+    while(delta>0){ await counterCall('magnet-sum','up'); delta--; }
+    while(delta<0){ await counterCall('magnet-sum','down'); delta++; }
+    localStorage.setItem('deus-modus-rating',String(value));
+    refreshAggregate();
+  }catch(e){ /* rating still shows locally */ }
+}
+const savedRating=parseFloat(localStorage.getItem('deus-modus-rating')||'0');
+if(savedRating>0){ restoringRating=true; setRating(savedRating); restoringRating=false; }
+refreshAggregate();
 
 </script>
 
