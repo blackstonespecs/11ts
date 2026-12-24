@@ -518,6 +518,11 @@ async function submitRating(value){
     while(delta<0){ await counterCall('magnet-sum','down'); delta++; }
     localStorage.setItem('deus-modus-rating-v2',String(value));
     refreshAggregate();
+  }catch(e){ /* rating still shows locally */ }
+}
+const savedRating=parseFloat(localStorage.getItem('deus-modus-rating-v2')||'0');
+if(savedRating>0){ restoringRating=true; setRating(savedRating); restoringRating=false; }
+refreshAggregate();
 const submitBtn=document.getElementById('submitRating');
 const submitStatus=document.getElementById('submitStatus');
 if(savedRating>0) submitBtn.textContent='Update Rating';
@@ -528,12 +533,6 @@ submitBtn.addEventListener('click',async()=>{
   await submitRating(currentRating);
   submitStatus.textContent='Rating recorded. Thank you.';
 });
-  }catch(e){ /* rating still shows locally */ }
-}
-const savedRating=parseFloat(localStorage.getItem('deus-modus-rating-v2')||'0');
-if(savedRating>0){ restoringRating=true; setRating(savedRating); restoringRating=false; }
-refreshAggregate();
-
 </script>
 
 </body>
