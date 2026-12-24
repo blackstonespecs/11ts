@@ -400,22 +400,14 @@ stars.forEach((star,index)=>{
 
     const rect=star.getBoundingClientRect();
 
-    const half=
-      (e.clientX-rect.left)
-      < rect.width/2 ? .5 : 1;
-
-    render(index+half);
+    render(index+1);
   });
 
   star.addEventListener('click',(e)=>{
 
     const rect=star.getBoundingClientRect();
 
-    const half=
-      (e.clientX-rect.left)
-      < rect.width/2 ? .5 : 1;
-
-    setRating(index+half);
+    setRating(index+1);
   });
 
   star.addEventListener('keydown',(e)=>{
@@ -452,10 +444,7 @@ stars.forEach((star,index)=>{
       case 'Enter':
         e.preventDefault();
 
-        const value=
-          currentRating===index+1
-          ? index+.5
-          : index+1;
+        const value=index+1;
 
         setRating(value);
         break;
@@ -514,8 +503,8 @@ async function submitRating(value){
   try{
     if(!prev) await counterCall('magnet','up');
     let delta=Math.round((value-prev)*2);
-    while(delta>0){ await counterCall('magnet-sum','up'); delta--; if(delta>0) await new Promise(r=>setTimeout(r,2000)); }
-    while(delta<0){ await counterCall('magnet-sum','down'); delta++; if(delta<0) await new Promise(r=>setTimeout(r,2000)); }
+    while(delta>0){ await counterCall('magnet-sum','up'); delta--; if(delta>0) await new Promise(r=>setTimeout(r,4000)); }
+    while(delta<0){ await counterCall('magnet-sum','down'); delta++; if(delta<0) await new Promise(r=>setTimeout(r,4000)); }
     localStorage.setItem('deus-modus-rating-v2',String(value)); document.cookie='deus-modus-rating='+value+'; max-age=31536000; path=/; SameSite=Lax';
     refreshAggregate();
   }catch(e){ /* rating still shows locally */ }
